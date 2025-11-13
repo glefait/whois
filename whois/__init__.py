@@ -31,6 +31,7 @@ def whois(
     ignore_socket_errors: bool = True,
     convert_punycode: bool = True,
     timeout: int = 10,
+    whois_ip: bool = False
 ) -> dict[str, Any]:
     """
     url: the URL to search whois
@@ -47,12 +48,13 @@ def whois(
     ip_match = IPV4_OR_V6.match(url)
     if ip_match:
         domain = url
-        try:
-            result = socket.gethostbyaddr(url)
-        except socket.herror:
-            pass
-        else:
-            domain = extract_domain(result[0])
+        if not whois_ip:
+            try:
+                result = socket.gethostbyaddr(url)
+            except socket.herror:
+                pass
+            else:
+                domain = extract_domain(result[0])
     else:
         domain = extract_domain(url)
     if command:
